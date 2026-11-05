@@ -26,7 +26,12 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-b3r(d7&$-%9p9hj8tyzns
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h] or ['*']
+# Hosts come from ALLOWED_HOSTS (comma-separated). The platform injects
+# DEPLOYMENT_HOSTNAME at runtime, so include it (plus localhost for health probes)
+# when ALLOWED_HOSTS is not set. Never fall back to '*'.
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+if not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = [h for h in [os.environ.get("DEPLOYMENT_HOSTNAME", ""), "localhost", "127.0.0.1"] if h]
 
 
 # Application definition
